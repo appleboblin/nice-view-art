@@ -44,6 +44,9 @@ struct status_state {
     const char *layer_label;
 #else
     bool connected;
+#if IS_ENABLED(CONFIG_NICE_VIEW_CUSTOM_PERIPHERAL_DONGLE)
+    uint8_t layer;
+#endif
 #endif
 };
 
@@ -67,6 +70,9 @@ void init_rect_dsc(lv_draw_rect_dsc_t *rect_dsc, lv_color_t bg_color);
 
 /* Bluetooth rune without the badge outline, 10x16, top-left at (x, y) */
 void draw_bt_rune(lv_obj_t *canvas, lv_coord_t x, lv_coord_t y);
+#if IS_ENABLED(CONFIG_NICE_VIEW_CUSTOM_PERIPHERAL_DONGLE)
+void draw_dongle_icon(lv_obj_t *canvas, lv_coord_t x, lv_coord_t y);
+#endif
 
 void canvas_draw_rect(lv_obj_t *canvas, lv_coord_t x, lv_coord_t y, lv_coord_t w, lv_coord_t h,
                       lv_draw_rect_dsc_t *draw_dsc);

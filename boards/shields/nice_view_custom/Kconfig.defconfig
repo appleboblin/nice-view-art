@@ -54,4 +54,14 @@ config NICE_VIEW_CUSTOM_PERIPHERAL_LABEL
     string "Text shown in the bottom band of the peripheral half (empty = nothing)"
     default ""
 
+config NICE_VIEW_CUSTOM_PERIPHERAL_DONGLE
+    bool "Peripheral screen for a half connected to a dongle"
+    default n
+    help
+      Peripheral screen only. While connected, draw a dongle icon instead of
+      the Bluetooth rune, and show the active layer in the bottom band.
+      The layer comes from the dongle via the zmk-config dual-mode module
+      (<dual_mode/layer.h>, CONFIG_ZMK_DUAL_MODE_LAYER_DISPLAY=y); until the
+      first layer arrives, the bottom band shows PERIPHERAL_LABEL.
+
 endif # SHIELD_NICE_VIEW_CUSTOM

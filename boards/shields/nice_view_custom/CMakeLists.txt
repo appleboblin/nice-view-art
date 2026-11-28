@@ -6,6 +6,9 @@ if(CONFIG_ZMK_DISPLAY AND CONFIG_NICE_VIEW_CUSTOM_WIDGET)
   zephyr_library_sources(widgets/util.c)
   zephyr_library_sources(widgets/bolt.c)
   zephyr_library_sources(widgets/bt_rune.c)
+  if(CONFIG_NICE_VIEW_CUSTOM_PERIPHERAL_DONGLE)
+    zephyr_library_sources(widgets/dongle_icon.c)
+  endif()
 
   # Middle-section art: user file if configured, otherwise the placeholder.
   if(CONFIG_NICE_VIEW_CUSTOM_ART STREQUAL "")

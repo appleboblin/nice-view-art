@@ -5,6 +5,10 @@
  *   art     (112 px): art image
  *   bottom   (24 px): label (CONFIG_NICE_VIEW_CUSTOM_PERIPHERAL_LABEL)
  *
+ * With CONFIG_NICE_VIEW_CUSTOM_PERIPHERAL_DONGLE (half connected to a dongle):
+ *   top band: dongle icon instead of the BT rune while connected
+ *   bottom:   active layer from the dongle (label until the first one arrives)
+ *
  * Copyright (c) 2023-2025 The ZMK Contributors
  * SPDX-License-Identifier: MIT
  */
@@ -26,6 +30,15 @@ LOG_MODULE_DECLARE(zmk, CONFIG_ZMK_LOG_LEVEL);
 
 #include "status.h"
 
+#if IS_ENABLED(CONFIG_NICE_VIEW_CUSTOM_PERIPHERAL_DONGLE)
+#include <stdio.h>
+#include <zmk/keymap.h>
+#include <dual_mode/layer.h>
+
+#define NVC_LAYER_NAME(node) DT_PROP_OR(node, display_name, DT_PROP_OR(node, label, ""))
+static const char *const layer_names[] = {ZMK_KEYMAP_LAYERS_FOREACH_SEP(NVC_LAYER_NAME, (, ))};
+#endif
+
 static sys_slist_t widgets = SYS_SLIST_STATIC_INIT(&widgets);
 
 struct peripheral_status_state {
@@ -44,7 +57,11 @@ static void draw_top(lv_obj_t *widget, const struct status_state *state) {
 
     /* Link to the central half */
     if (state->connected) {
+#if IS_ENABLED(CONFIG_NICE_VIEW_CUSTOM_PERIPHERAL_DONGLE)
+        draw_dongle_icon(canvas, CANVAS_SIZE - 11, TOP_BAND_Y + 4);
+#else
         draw_bt_rune(canvas, CANVAS_SIZE - 11, TOP_BAND_Y + 4);
+#endif
     } else {
         canvas_draw_text(canvas, 0, TOP_BAND_Y + 3, CANVAS_SIZE, &icon_dsc, LV_SYMBOL_CLOSE);
     }
@@ -52,13 +69,30 @@ static void draw_top(lv_obj_t *widget, const struct status_state *state) {
     rotate_canvas(canvas);
 }
 
-static void draw_bottom(lv_obj_t *widget) {
+static void draw_bottom(lv_obj_t *widget, const struct status_state *state) {
     lv_obj_t *canvas = lv_obj_get_child(widget, 2);
 
     lv_draw_label_dsc_t label_dsc;
     init_label_dsc(&label_dsc, LVGL_FOREGROUND, &lv_font_montserrat_12, LV_TEXT_ALIGN_CENTER);
 
     lv_canvas_fill_bg(canvas, LVGL_BACKGROUND, LV_OPA_COVER);
+#if IS_ENABLED(CONFIG_NICE_VIEW_CUSTOM_PERIPHERAL_DONGLE)
+    if (state->layer != DUAL_MODE_LAYER_UNKNOWN) {
+        const char *name =
+            state->layer < ARRAY_SIZE(layer_names) ? layer_names[state->layer] : NULL;
+        if (name != NULL && strlen(name) > 0) {
+            canvas_draw_text(canvas, 0, 5, CANVAS_SIZE, &label_dsc, name);
+        } else {
+            char text[12];
+            snprintf(text, sizeof(text), "Layer %u", state->layer);
+            canvas_draw_text(canvas, 0, 5, CANVAS_SIZE, &label_dsc, text);
+        }
+        rotate_canvas(canvas);
+        return;
+    }
+#else
+    ARG_UNUSED(state);
+#endif
     if (strlen(CONFIG_NICE_VIEW_CUSTOM_PERIPHERAL_LABEL) > 0) {
         canvas_draw_text(canvas, 0, 5, CANVAS_SIZE, &label_dsc,
                          CONFIG_NICE_VIEW_CUSTOM_PERIPHERAL_LABEL);
@@ -116,15 +150,45 @@ ZMK_DISPLAY_WIDGET_LISTENER(widget_peripheral_status, struct peripheral_status_s
                             output_status_update_cb, get_state)
 ZMK_SUBSCRIPTION(widget_peripheral_status, zmk_split_peripheral_status_changed);
 
+#if IS_ENABLED(CONFIG_NICE_VIEW_CUSTOM_PERIPHERAL_DONGLE)
+struct dongle_layer_state {
+    uint8_t layer;
+};
+
+static void set_dongle_layer(struct zmk_widget_status *widget, struct dongle_layer_state state) {
+    widget->state.layer = state.layer;
+    draw_bottom(widget->obj, &widget->state);
+}
+
+static void dongle_layer_update_cb(struct dongle_layer_state state) {
+    struct zmk_widget_status *widget;
+    SYS_SLIST_FOR_EACH_CONTAINER(&widgets, widget, node) { set_dongle_layer(widget, state); }
+}
+
+static struct dongle_layer_state dongle_layer_get_state(const zmk_event_t *eh) {
+    return (struct dongle_layer_state){.layer = dual_mode_layer_get()};
+}
+
+ZMK_DISPLAY_WIDGET_LISTENER(widget_dongle_layer, struct dongle_layer_state, dongle_layer_update_cb,
+                            dongle_layer_get_state)
+ZMK_SUBSCRIPTION(widget_dongle_layer, dual_mode_layer_changed);
+#endif
+
 int zmk_widget_status_init(struct zmk_widget_status *widget, lv_obj_t *parent) {
     widget->obj = lv_obj_create(parent);
     init_layout(widget->obj, widget->cbuf, widget->cbuf3);
 
-    draw_bottom(widget->obj);
+#if IS_ENABLED(CONFIG_NICE_VIEW_CUSTOM_PERIPHERAL_DONGLE)
+    widget->state.layer = DUAL_MODE_LAYER_UNKNOWN;
+#endif
+    draw_bottom(widget->obj, &widget->state);
 
     sys_slist_append(&widgets, &widget->node);
     widget_battery_status_init();
     widget_peripheral_status_init();
+#if IS_ENABLED(CONFIG_NICE_VIEW_CUSTOM_PERIPHERAL_DONGLE)
+    widget_dongle_layer_init();
+#endif
 
     return 0;
 }
