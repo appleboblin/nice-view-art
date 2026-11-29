@@ -10,9 +10,9 @@ _Left to right: central connected on Graphite; charging and pairing a new profil
 | ------------------- | ----------------------------------- | ----------------------- |
 | Top band (24 px)    | Battery icon, connection icon       | Battery icon, link icon |
 | Art (112 px)        | 68×112 image                        | 68×112 image            |
-| Bottom band (24 px) | BLE profile dots, active layer name | Optional label          |
+| Bottom band (24 px) | BLE profile dots, active layer name | Optional label (layer name in [dongle mode](#half-connected-to-a-dongle)) |
 
-Connection icon: USB symbol = USB output; Bluetooth rune = connected; gear = pairing (empty profile, advertising); ✕ = paired device not connected. On the peripheral the icon shows its link to the central (rune or ✕).
+Connection icon: USB symbol = USB output; Bluetooth rune = connected; gear = pairing (empty profile, advertising); ✕ = paired device not connected. On the peripheral the icon shows its link to the central (rune or ✕; a dongle icon in dongle mode).
 
 Battery: each half shows its own; the bar shows the level, a bolt replaces it while charging over USB.
 
@@ -52,8 +52,34 @@ Requires ZMK `main` (or v0.4 once released). It will not build on v0.3 (LVGL 8).
 | `CONFIG_NICE_VIEW_CUSTOM_ART`              | `""`    | Path to your art `.c` file, absolute or relative to the `config/` folder. Empty = built-in placeholder. |
 | `CONFIG_NICE_VIEW_CUSTOM_INVERTED`         | `n`     | Invert all colors                                                                                       |
 | `CONFIG_NICE_VIEW_CUSTOM_PERIPHERAL_LABEL` | `""`    | Text in the peripheral's bottom band, e.g. `"Corne"`                                                    |
+| `CONFIG_NICE_VIEW_CUSTOM_PERIPHERAL_DONGLE` | `n`    | Peripheral connected to a dongle: dongle icon and the active layer. See below.                         |
 
 Layer names come from each layer's `display-name` (the name in `ZMK_LAYER(name, ...)` with zmk-helpers). Layers without one show `Layer N`.
+
+## Half connected to a dongle
+
+When a half is a peripheral of a dongle (the dongle runs the keymap and is
+wired to the computer), the normal peripheral screen shows a Bluetooth
+rune, which looks the same as a half connected to a computer over
+Bluetooth. With
+
+```
+CONFIG_NICE_VIEW_CUSTOM_PERIPHERAL_DONGLE=y
+```
+
+in that half's `.conf`, the peripheral screen instead shows:
+
+- **top right:** a dongle icon while connected (✕ when not);
+- **bottom:** the active layer name, the same names as the central screen.
+  Until the first layer arrives it shows `CONFIG_NICE_VIEW_CUSTOM_PERIPHERAL_LABEL`.
+
+Stock ZMK never tells a peripheral which layer is active, so this needs a
+layer source: the `dual-mode` module in
+[appleboblin/zmk-config](https://github.com/appleboblin/zmk-config) (in
+`config/dual-mode/`), with `CONFIG_ZMK_DUAL_MODE_LAYER_DISPLAY=y` on the
+half and the layer relay on the dongle. The option includes
+`<dual_mode/layer.h>` from that module, so it won't build without it.
+Leave it off everywhere else; with it off nothing changes.
 
 ## Custom art
 
