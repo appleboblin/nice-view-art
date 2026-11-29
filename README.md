@@ -67,11 +67,19 @@ Bluetooth. With
 CONFIG_NICE_VIEW_CUSTOM_PERIPHERAL_DONGLE=y
 ```
 
-in that half's `.conf`, the peripheral screen instead shows:
+in that half's `.conf`, the peripheral screen can tell a dongle from the
+other half:
 
-- **top right:** a dongle icon while connected (✕ when not);
-- **bottom:** the active layer name, the same names as the central screen.
-  Until the first layer arrives it shows `CONFIG_NICE_VIEW_CUSTOM_PERIPHERAL_LABEL`.
+| Connected to | Top right | Bottom |
+| --- | --- | --- |
+| a dongle | dongle icon | active layer name (same names as the central screen) |
+| the other half (it sends no layer) | Bluetooth rune | `CONFIG_NICE_VIEW_CUSTOM_PERIPHERAL_LABEL` |
+| nothing | ✕ | `CONFIG_NICE_VIEW_CUSTOM_PERIPHERAL_LABEL` |
+
+The dongle icon appears once the dongle sends its first layer, a few
+seconds after connecting. Until then the screen shows the Bluetooth rune.
+Safe to enable on both halves of a keyboard that switches between a dongle
+and a split central.
 
 Stock ZMK never tells a peripheral which layer is active, so this needs a
 layer source: the `dual-mode` module in

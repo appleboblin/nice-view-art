@@ -5,9 +5,10 @@
  *   art     (112 px): art image
  *   bottom   (24 px): label (CONFIG_NICE_VIEW_CUSTOM_PERIPHERAL_LABEL)
  *
- * With CONFIG_NICE_VIEW_CUSTOM_PERIPHERAL_DONGLE (half connected to a dongle):
- *   top band: dongle icon instead of the BT rune while connected
- *   bottom:   active layer from the dongle (label until the first one arrives)
+ * With CONFIG_NICE_VIEW_CUSTOM_PERIPHERAL_DONGLE:
+ *   top band: dongle icon once the central has sent a layer (only a dongle
+ *             does), BT rune for a central that doesn't (e.g. the other half)
+ *   bottom:   that layer; the label until one arrives or after a disconnect
  *
  * Copyright (c) 2023-2025 The ZMK Contributors
  * SPDX-License-Identifier: MIT
@@ -58,7 +59,11 @@ static void draw_top(lv_obj_t *widget, const struct status_state *state) {
     /* Link to the central half */
     if (state->connected) {
 #if IS_ENABLED(CONFIG_NICE_VIEW_CUSTOM_PERIPHERAL_DONGLE)
-        draw_dongle_icon(canvas, CANVAS_SIZE - 11, TOP_BAND_Y + 4);
+        if (state->layer != DUAL_MODE_LAYER_UNKNOWN) {
+            draw_dongle_icon(canvas, CANVAS_SIZE - 11, TOP_BAND_Y + 4);
+        } else {
+            draw_bt_rune(canvas, CANVAS_SIZE - 11, TOP_BAND_Y + 4);
+        }
 #else
         draw_bt_rune(canvas, CANVAS_SIZE - 11, TOP_BAND_Y + 4);
 #endif
@@ -157,6 +162,7 @@ struct dongle_layer_state {
 
 static void set_dongle_layer(struct zmk_widget_status *widget, struct dongle_layer_state state) {
     widget->state.layer = state.layer;
+    draw_top(widget->obj, &widget->state); /* icon: dongle vs. BT rune */
     draw_bottom(widget->obj, &widget->state);
 }
 
