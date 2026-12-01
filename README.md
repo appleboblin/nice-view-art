@@ -1,4 +1,4 @@
-# nice-view-custom
+# nice-view-art
 
 A nice!view status screen for ZMK **main / v0.4 (Zephyr 4.1, LVGL 9)**, for split keyboards.
 
@@ -28,31 +28,31 @@ manifest:
     - name: appleboblin
       url-base: https://github.com/appleboblin
   projects:
-    - name: nice-view-custom
+    - name: nice-view-art
       remote: appleboblin
       revision: main
 ```
 
-`build.yaml` — use `nice_view_custom` instead of `nice_view`:
+`build.yaml` — use `nice_view_art` instead of `nice_view`:
 
 ```yaml
 include:
   - board: nice_nano//zmk
-    shield: corne_left nice_view_adapter nice_view_custom
+    shield: corne_left nice_view_adapter nice_view_art
   - board: nice_nano//zmk
-    shield: corne_right nice_view_adapter nice_view_custom
+    shield: corne_right nice_view_adapter nice_view_art
 ```
 
 Requires ZMK `main` (or v0.4 once released). It will not build on v0.3 (LVGL 8).
 
 ## Options (`<keyboard>.conf`)
 
-| Option                                     | Default |                                                                                                         |
-| ------------------------------------------ | ------- | ------------------------------------------------------------------------------------------------------- |
-| `CONFIG_NICE_VIEW_CUSTOM_ART`              | `""`    | Path to your art `.c` file, absolute or relative to the `config/` folder. Empty = built-in placeholder. |
-| `CONFIG_NICE_VIEW_CUSTOM_INVERTED`         | `n`     | Invert all colors                                                                                       |
-| `CONFIG_NICE_VIEW_CUSTOM_PERIPHERAL_LABEL` | `""`    | Text in the peripheral's bottom band, e.g. `"Corne"`                                                    |
-| `CONFIG_NICE_VIEW_CUSTOM_PERIPHERAL_DONGLE` | `n`    | Peripheral connected to a dongle: dongle icon and the active layer. See below.                         |
+| Option                                   | Default |                                                                                                         |
+| ---------------------------------------- | ------- | ------------------------------------------------------------------------------------------------------- |
+| `CONFIG_NICE_VIEW_ART_IMAGE`             | `""`    | Path to your art `.c` file, absolute or relative to the `config/` folder. Empty = built-in placeholder. |
+| `CONFIG_NICE_VIEW_ART_INVERTED`          | `n`     | Invert all colors                                                                                       |
+| `CONFIG_NICE_VIEW_ART_PERIPHERAL_LABEL`  | `""`    | Text in the peripheral's bottom band, e.g. `"Corne"`                                                    |
+| `CONFIG_NICE_VIEW_ART_PERIPHERAL_DONGLE` | `n`     | Peripheral connected to a dongle: dongle icon and the active layer. See below.                          |
 
 Layer names come from each layer's `display-name` (the name in `ZMK_LAYER(name, ...)` with zmk-helpers). Layers without one show `Layer N`.
 
@@ -64,7 +64,7 @@ rune, which looks the same as a half connected to a computer over
 Bluetooth. With
 
 ```
-CONFIG_NICE_VIEW_CUSTOM_PERIPHERAL_DONGLE=y
+CONFIG_NICE_VIEW_ART_PERIPHERAL_DONGLE=y
 ```
 
 in that half's `.conf`, the peripheral screen can tell a dongle from the
@@ -73,8 +73,8 @@ other half:
 | Connected to | Top right | Bottom |
 | --- | --- | --- |
 | a dongle | dongle icon | active layer name (same names as the central screen) |
-| the other half (it sends no layer) | Bluetooth rune | `CONFIG_NICE_VIEW_CUSTOM_PERIPHERAL_LABEL` |
-| nothing | ✕ | `CONFIG_NICE_VIEW_CUSTOM_PERIPHERAL_LABEL` |
+| the other half (it sends no layer) | Bluetooth rune | `CONFIG_NICE_VIEW_ART_PERIPHERAL_LABEL` |
+| nothing | ✕ | `CONFIG_NICE_VIEW_ART_PERIPHERAL_LABEL` |
 
 The dongle icon appears once the dongle sends its first layer, a few
 seconds after connecting. Until then the screen shows the Bluetooth rune.
@@ -101,7 +101,7 @@ python3 tools/png2lvgl.py my_art.png -o config/art.c --preview preview.png
 then in `config/corne.conf`:
 
 ```
-CONFIG_NICE_VIEW_CUSTOM_ART="art.c"
+CONFIG_NICE_VIEW_ART_IMAGE="art.c"
 ```
 
 Converter flags: `--dither` (photos), `--threshold N` (0–255, default 128), `--invert` (swap ink/background in the source), `--fit contain|cover|none`. Images larger than 68×112 are shrunk; smaller ones stay pixel-exact and are centered. Dark pixels in your source image become ink (drawn white on the default black screen); light and transparent pixels become background. Pixel art drawn at exactly 68×112 looks best on this panel.
