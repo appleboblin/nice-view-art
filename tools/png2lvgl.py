@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Convert an image to a 1-bit LVGL 9 image for the nice_view_custom art slot.
+"""Convert an image to a 1-bit LVGL 9 image for the nice_view_art art slot.
 
 The art slot is 68 wide x 112 tall (portrait), black and white.
 Draw your image upright; this tool rotates it to the panel's landscape orientation.
@@ -7,7 +7,7 @@ Draw your image upright; this tool rotates it to the panel's landscape orientati
     python3 png2lvgl.py my_art.png -o config/art.c
     python3 png2lvgl.py photo.jpg -o config/art.c --dither --preview preview.png
 
-Dark pixels become foreground (black, or white with CONFIG_NICE_VIEW_CUSTOM_INVERTED),
+Dark pixels become foreground (black, or white with CONFIG_NICE_VIEW_ART_INVERTED),
 light or transparent pixels become background. Requires Pillow (pip install pillow).
 """
 
@@ -82,7 +82,7 @@ def to_c(name, w, h, ink):
 #endif
 
 const LV_ATTRIBUTE_MEM_ALIGN LV_ATTRIBUTE_LARGE_CONST {attr} uint8_t {name}_map[] = {{
-#if CONFIG_NICE_VIEW_CUSTOM_INVERTED
+#if CONFIG_NICE_VIEW_ART_INVERTED
     0x00, 0x00, 0x00, 0xff, /* index 0: background (black) */
     0xff, 0xff, 0xff, 0xff, /* index 1: foreground (white) */
 #else
@@ -109,8 +109,8 @@ def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("input", type=Path)
     p.add_argument("-o", "--output", type=Path, required=True, help="output .c file")
-    p.add_argument("--name", default="nice_view_custom_art",
-                   help="C symbol name (default: nice_view_custom_art, what the shield expects)")
+    p.add_argument("--name", default="nice_view_art_image",
+                   help="C symbol name (default: nice_view_art_image, what the shield expects)")
     p.add_argument("--fit", choices=["contain", "cover", "none"], default="contain",
                    help="contain: shrink to fit, never enlarge (default); cover: scale and crop; none: no scaling")
     p.add_argument("--threshold", type=int, default=128, help="0-255, lower = less ink (default 128)")

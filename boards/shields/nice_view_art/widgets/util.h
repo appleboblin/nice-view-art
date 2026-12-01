@@ -26,9 +26,9 @@
                        LV_DRAW_BUF_STRIDE_ALIGN)
 
 #define LVGL_BACKGROUND                                                                            \
-    (IS_ENABLED(CONFIG_NICE_VIEW_CUSTOM_INVERTED) ? lv_color_black() : lv_color_white())
+    (IS_ENABLED(CONFIG_NICE_VIEW_ART_INVERTED) ? lv_color_black() : lv_color_white())
 #define LVGL_FOREGROUND                                                                            \
-    (IS_ENABLED(CONFIG_NICE_VIEW_CUSTOM_INVERTED) ? lv_color_white() : lv_color_black())
+    (IS_ENABLED(CONFIG_NICE_VIEW_ART_INVERTED) ? lv_color_white() : lv_color_black())
 
 struct status_state {
     uint8_t battery;
@@ -44,7 +44,7 @@ struct status_state {
     const char *layer_label;
 #else
     bool connected;
-#if IS_ENABLED(CONFIG_NICE_VIEW_CUSTOM_PERIPHERAL_DONGLE)
+#if IS_ENABLED(CONFIG_NICE_VIEW_ART_PERIPHERAL_DONGLE)
     uint8_t layer;
 #endif
 #endif
@@ -70,7 +70,7 @@ void init_rect_dsc(lv_draw_rect_dsc_t *rect_dsc, lv_color_t bg_color);
 
 /* Bluetooth rune without the badge outline, 10x16, top-left at (x, y) */
 void draw_bt_rune(lv_obj_t *canvas, lv_coord_t x, lv_coord_t y);
-#if IS_ENABLED(CONFIG_NICE_VIEW_CUSTOM_PERIPHERAL_DONGLE)
+#if IS_ENABLED(CONFIG_NICE_VIEW_ART_PERIPHERAL_DONGLE)
 void draw_dongle_icon(lv_obj_t *canvas, lv_coord_t x, lv_coord_t y);
 #endif
 

@@ -12,7 +12,7 @@
 
 const LV_ATTRIBUTE_MEM_ALIGN LV_ATTRIBUTE_LARGE_CONST LV_ATTRIBUTE_IMG_DONGLE_ICON uint8_t
     dongle_icon_map[] = {
-#if CONFIG_NICE_VIEW_CUSTOM_INVERTED
+#if CONFIG_NICE_VIEW_ART_INVERTED
         0x00, 0x00, 0x00, 0xff, /* index 0: background (black) */
         0xff, 0xff, 0xff, 0xff, /* index 1: foreground (white) */
 #else

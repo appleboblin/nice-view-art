@@ -10,10 +10,10 @@
 
 LV_IMG_DECLARE(bolt);
 LV_IMG_DECLARE(bt_rune);
-#if IS_ENABLED(CONFIG_NICE_VIEW_CUSTOM_PERIPHERAL_DONGLE)
+#if IS_ENABLED(CONFIG_NICE_VIEW_ART_PERIPHERAL_DONGLE)
 LV_IMG_DECLARE(dongle_icon);
 #endif
-LV_IMG_DECLARE(nice_view_custom_art);
+LV_IMG_DECLARE(nice_view_art_image);
 
 void rotate_canvas(lv_obj_t *canvas) {
     uint8_t *buf = lv_canvas_get_draw_buf(canvas)->data;
@@ -37,7 +37,7 @@ void init_layout(lv_obj_t *obj, uint8_t *top, uint8_t *bottom) {
     lv_canvas_set_buffer(c_top, top, CANVAS_SIZE, CANVAS_SIZE, CANVAS_COLOR_FORMAT);
 
     /* child 1: art, landscape x 24..135, centered */
-    const lv_image_dsc_t *art = &nice_view_custom_art;
+    const lv_image_dsc_t *art = &nice_view_art_image;
     lv_obj_t *img = lv_image_create(obj);
     lv_image_set_src(img, art);
     lv_obj_align(img, LV_ALIGN_TOP_LEFT, BAND + (ART_H - (lv_coord_t)art->header.w) / 2,
@@ -77,7 +77,7 @@ void draw_bt_rune(lv_obj_t *canvas, lv_coord_t x, lv_coord_t y) {
     canvas_draw_img(canvas, x, y, &bt_rune, &img_dsc);
 }
 
-#if IS_ENABLED(CONFIG_NICE_VIEW_CUSTOM_PERIPHERAL_DONGLE)
+#if IS_ENABLED(CONFIG_NICE_VIEW_ART_PERIPHERAL_DONGLE)
 void draw_dongle_icon(lv_obj_t *canvas, lv_coord_t x, lv_coord_t y) {
     lv_draw_image_dsc_t img_dsc;
     lv_draw_image_dsc_init(&img_dsc);
