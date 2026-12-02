@@ -59,11 +59,18 @@ static void draw_top(lv_obj_t *widget, const struct status_state *state) {
 
     draw_battery_icon(canvas, 1, TOP_BAND_Y + 6, state->battery, state->charging);
 
-    /* Connection: USB, Bluetooth connected, pairing (gear), paired but not connected (x) */
+    /* Connection: USB, Bluetooth connected, pairing (gear), paired but not connected (x).
+     * ZMK selects ZMK_TRANSPORT_NONE while no output is ready, which is exactly when
+     * the active profile is waiting, so show its state then too. */
     switch (state->selected_endpoint.transport) {
     case ZMK_TRANSPORT_USB:
         canvas_draw_text(canvas, 0, TOP_BAND_Y + 3, CANVAS_SIZE, &icon_dsc, LV_SYMBOL_USB);
         break;
+    case ZMK_TRANSPORT_NONE:
+        if (state->active_profile_index < 0) {
+            break; /* no BLE */
+        }
+        __fallthrough;
     case ZMK_TRANSPORT_BLE:
         if (!state->active_profile_bonded) {
             canvas_draw_text(canvas, 0, TOP_BAND_Y + 3, CANVAS_SIZE, &icon_dsc,
