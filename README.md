@@ -82,11 +82,12 @@ Safe to enable on both halves of a keyboard that switches between a dongle
 and a split central.
 
 Stock ZMK never tells a peripheral which layer is active, so this needs a
-layer source: the `dual-mode` module in
-[appleboblin/zmk-config](https://github.com/appleboblin/zmk-config) (in
-`config/dual-mode/`), with `CONFIG_ZMK_DUAL_MODE_LAYER_DISPLAY=y` on the
-half and the layer relay on the dongle. The option includes
-`<dual_mode/layer.h>` from that module, so it won't build without it.
+layer source: the
+[`zmk-dual-mode` module](https://github.com/appleboblin/zmk-dual-mode), with
+`CONFIG_ZMK_DUAL_MODE_LAYER_DISPLAY=y` on the half and the layer relay on
+the dongle. The option includes `<dual_mode/layer.h>` from that module, and
+its Kconfig option depends on `ZMK_DUAL_MODE_LAYER_DISPLAY`, so it can't be
+enabled without it.
 Leave it off everywhere else; with it off nothing changes.
 
 ## Custom art
@@ -104,7 +105,7 @@ then in `config/corne.conf`:
 CONFIG_NICE_VIEW_ART_IMAGE="art.c"
 ```
 
-Converter flags: `--dither` (photos), `--threshold N` (0–255, default 128), `--invert` (swap ink/background in the source), `--fit contain|cover|none`. Images larger than 68×112 are shrunk; smaller ones stay pixel-exact and are centered. Dark pixels in your source image become ink (drawn white on the default black screen); light and transparent pixels become background. Pixel art drawn at exactly 68×112 looks best on this panel.
+Converter flags: `--dither` (photos), `--threshold N` (0–255, default 128), `--invert` (swap ink/background in the source), `--fit contain|cover|none`. Images larger than 68×112 are shrunk; smaller ones stay pixel-exact and are centered. Dark pixels in your source image become ink; light and transparent pixels become the background. By default that is black ink on a white screen; `CONFIG_NICE_VIEW_ART_INVERTED=y` swaps them. Pixel art drawn at exactly 68×112 looks best on this panel.
 
 The art file is compiled into both halves. Only use artwork you have the rights to.
 

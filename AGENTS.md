@@ -2,7 +2,9 @@
 
 A ZMK module that draws the nice!view status screen on both halves of the owner's Corne (ZMK main, Zephyr 4.1, LVGL 9). The local clone is `nice-view-custom`, but the module and the GitHub repo are now called `nice-view-art`.
 
-`README.md` is the user guide; update it with any change to options, art or what the screen shows. `tools/png2lvgl.py` turns a PNG into the art `.c` file. Firmware builds from zmk-config (`nix develop`, `just build <target>`); never flash hardware.
+`README.md` is the user guide; update it with any change to options, art or what the screen shows. `tools/png2lvgl.py` turns a PNG into the art `.c` file.
+
+The peripheral screen's dongle mode (`CONFIG_NICE_VIEW_ART_PERIPHERAL_DONGLE`, `widgets/peripheral_status.c`) reads the active layer from zmk-dual-mode (`<dual_mode/layer.h>`, `CONFIG_ZMK_DUAL_MODE_LAYER_DISPLAY`). Its design is in zmk-config `docs/dual-mode/SPEC.md` §5.10 and the layer relay in zmk-dual-mode `docs/SPEC.md` §8; check a change there against both. Firmware builds from zmk-config (`nix develop`, `just build <target>`); never flash hardware.
 
 ## Related repos
 
