@@ -62,7 +62,7 @@ config NICE_VIEW_ART_PERIPHERAL_DONGLE
       Peripheral screen only. Once the central sends the active layer (a
       dongle does, the other half doesn't), draw a dongle icon instead of
       the Bluetooth rune and show the layer in the bottom band. The layer
-      comes via the zmk-config dual-mode module (<dual_mode/layer.h>,
+      comes via the zmk-dual-mode module (<dual_mode/layer.h>,
       CONFIG_ZMK_DUAL_MODE_LAYER_DISPLAY=y). Before the first layer, and
       after a disconnect, it shows the BT rune and PERIPHERAL_LABEL.
 
